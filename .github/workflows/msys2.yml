@@ -27,5 +27,6 @@ jobs:
           update: true
           install: make
           pacboy: toolchain:p
+          suppress-deprecation-warnings: msystem-mingw32 msystem-mingw64
       - name: Build
         run: make CC=cc

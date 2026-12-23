@@ -1,4 +1,4 @@
-name: BSD, Haiku, OmniOS CI
+name: BSD, Haiku, OmniOS and OpenIndiana CI
 
 on: [ push, pull_request ]
 
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        operating_system: [ dragonflybsd, freebsd, haiku, midnightbsd, netbsd, omnios, openbsd ]
+        operating_system: [ dragonflybsd, freebsd, haiku, midnightbsd, netbsd, omnios, openbsd, openindiana ]
         architecture: [ arm64, x86-64 ]
         include:
           - operating_system: dragonflybsd
@@ -19,14 +19,14 @@ jobs:
               sudo pkg update
               sudo pkg install -y check gmake pkgconf
           - operating_system: freebsd
-            version: '15.1'
+            version: '15.2'
             pkginstall: |
               sudo pkg update
               sudo pkg install -y check gmake pkgconf
           - operating_system: haiku
             version: 'r1beta6'
             pkginstall: |
-              pkgman update -y
+              pkgman refresh
               pkgman install -y check_devel pkgconfig
           - operating_system: midnightbsd
             version: '4.0.4'
@@ -54,6 +54,11 @@ jobs:
             pkginstall: |
               sudo pkg_add -u
               sudo pkg_add check gmake
+          - operating_system: openindiana
+            version: '2026.10.30'
+            pkginstall: |
+              sudo pkg refresh
+              sudo pkg install check gnu-make pkg-config
         exclude:
           - operating_system: dragonflybsd
             architecture: arm64
@@ -62,6 +67,8 @@ jobs:
           - operating_system: midnightbsd
             architecture: arm64
           - operating_system: omnios
+            architecture: arm64
+          - operating_system: openindiana
             architecture: arm64
     steps:
       - uses: actions/checkout@v7
@@ -74,9 +81,6 @@ jobs:
       - name: Set up build environment
         run: ${{ matrix.pkginstall }}
         shell: cpa.sh {0}
-      - name: Reboot the VM
-        run: cpa.sh --reboot
-        if: matrix.operating_system == 'haiku'
       - name: Build
         run: |
           if [ "${{ matrix.operating_system }}" != "haiku" ]; then
